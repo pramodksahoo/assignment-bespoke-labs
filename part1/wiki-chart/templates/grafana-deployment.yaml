@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wiki-grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wiki-grafana
+  template:
+    metadata:
+      labels:
+        app: wiki-grafana
+    spec:
+      containers:
+        - name: grafana
+          image: {{ .Values.grafana.image }}
+          imagePullPolicy: {{ .Values.grafana.imagePullPolicy }}
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: {{ .Values.grafana.adminUser | quote }}
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: {{ .Values.grafana.adminPassword | quote }}
+            # default provisioning path is already /etc/grafana/provisioning,
+            # but we keep this explicit
+            - name: GF_PATHS_PROVISIONING
+              value: /etc/grafana/provisioning
+            - name: GF_SERVER_ROOT_URL
+              value: "%(protocol)s://%(domain)s:%(http_port)s/grafana/"
+            - name: GF_SERVER_SERVE_FROM_SUB_PATH
+              value: "true"
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            # Prometheus datasource
+            - name: grafana-datasources
+              mountPath: /etc/grafana/provisioning/datasources
+            # Dashboard provider config (dashboards.yml)
+            - name: grafana-dashboard-providers
+              mountPath: /etc/grafana/provisioning/dashboards
+            # Actual dashboard JSON files
+            - name: grafana-dashboards
+              mountPath: /var/lib/grafana/dashboards
+          resources:
+{{- toYaml .Values.grafana.resources | nindent 12 }}
+      volumes:
+        - name: grafana-datasources
+          configMap:
+            name: wiki-grafana-datasources
+        - name: grafana-dashboard-providers
+          configMap:
+            name: wiki-grafana-dashboard-providers
+        - name: grafana-dashboards
+          configMap:
+            name: wiki-grafana-dashboards
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wiki-grafana
+spec:
+  selector:
+    app: wiki-grafana
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

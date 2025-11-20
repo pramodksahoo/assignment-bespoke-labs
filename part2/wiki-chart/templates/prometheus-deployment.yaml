@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wiki-prometheus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wiki-prometheus
+  template:
+    metadata:
+      labels:
+        app: wiki-prometheus
+    spec:
+      containers:
+        - name: prometheus
+          image: {{ .Values.prometheus.image }}
+          imagePullPolicy: {{ .Values.prometheus.imagePullPolicy }}
+          args:
+            - "--config.file=/etc/prometheus/prometheus.yml"
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+          resources:
+{{- toYaml .Values.prometheus.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: wiki-prometheus-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wiki-prometheus
+spec:
+  selector:
+    app: wiki-prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: 9090

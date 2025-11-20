@@ -1,0 +1,59 @@
+fastapi:
+  image_name: "wiki-service:latest"
+  imagePullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    port: 8000
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+postgres:
+  image: "postgres:16"
+  imagePullPolicy: IfNotPresent
+  username: "wiki_user"
+  password: "wiki_password"
+  database: "wiki_db"
+  storage:
+    size: "5Gi"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+prometheus:
+  image: "prom/prometheus:v2.54.0"
+  imagePullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+grafana:
+  image: "grafana/grafana:11.1.0"
+  imagePullPolicy: IfNotPresent
+  adminUser: "admin"
+  adminPassword: "admin"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+ingress:
+  enabled: true
+  # Traefik is the default ingress controller in k3s/k3d and many setups.
+  className: "traefik"
+  host: ""           # no specific host – works with bare IP or localhost

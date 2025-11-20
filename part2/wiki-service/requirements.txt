@@ -1,0 +1,8 @@
+fastapi>=0.121.0
+uvicorn[standard]>=0.38.0
+sqlalchemy>=2.0.44
+pydantic>=2.12.3
+prometheus-client>=0.23.1
+greenlet>=3.2.4
+aiosqlite>=0.21.0
+asyncpg>=0.30.0

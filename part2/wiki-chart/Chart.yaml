@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wiki-chart
+description: Helm chart for the User and Post API with Postgres, Prometheus, and Grafana
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
